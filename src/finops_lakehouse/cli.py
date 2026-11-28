@@ -2,6 +2,7 @@
 Command-line interface for finops-lakehouse pipeline.
 Enables end-to-end execution, individual layer runs, and health checks.
 """
+
 import argparse
 import sys
 

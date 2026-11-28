@@ -3,6 +3,7 @@ PySpark Medallion Implementation:
 Alternative distributed processing engine for high-volume enterprise workloads.
 Demonstrates enterprise PySpark competence on Databricks / Microsoft Fabric.
 """
+
 from pathlib import Path
 
 from pyspark.sql import SparkSession
@@ -55,12 +56,7 @@ def run_pyspark_pipeline(
 
         # 3. Write Bronze Spark Delta Table
         table_path = str(output_delta_dir / "spark_concur_delta")
-        (
-            valid_df.write.format("delta")
-            .mode("overwrite")
-            .option("overwriteSchema", "true")
-            .save(table_path)
-        )
+        (valid_df.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(table_path))
 
         return valid_df.count()
     finally:

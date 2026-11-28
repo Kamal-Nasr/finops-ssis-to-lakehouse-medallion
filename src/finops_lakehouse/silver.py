@@ -6,6 +6,7 @@ Silver Layer Transformation & Normalization:
 4. Normalizes foreign currency amounts to USD using Bronze FX rates
 5. Implements idempotent SCD Type 1 / SCD Type 2 MERGE into Silver Delta table
 """
+
 from datetime import UTC, datetime
 from pathlib import Path
 

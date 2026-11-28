@@ -6,6 +6,7 @@ Unit and integration tests for FinOps Lakehouse Pipeline:
 4. Silver FX normalization & Delta MERGE
 5. Gold star schema build & DuckDB export
 """
+
 from pathlib import Path
 
 import duckdb
@@ -50,26 +51,28 @@ def test_mock_generation(test_dirs):
 
 
 def test_quality_gate_quarantine():
-    test_data = pd.DataFrame([
-        {
-            "source_record_id": "REC-GOOD-1",
-            "source_system": "CONCUR",
-            "vendor_name": "Microsoft",
-            "cost_center_code": "CC-ENG-01",
-            "transaction_date": "2026-02-15",
-            "amount": 100.0,
-            "currency": "USD",
-        },
-        {
-            "source_record_id": "REC-BAD-2",
-            "source_system": "CONCUR",
-            "vendor_name": "Bad Vendor",
-            "cost_center_code": "INVALID-CODE",  # fails startswith('CC-')
-            "transaction_date": "2026-02-15",
-            "amount": -50.0,  # fails > 0
-            "currency": "USD",
-        },
-    ])
+    test_data = pd.DataFrame(
+        [
+            {
+                "source_record_id": "REC-GOOD-1",
+                "source_system": "CONCUR",
+                "vendor_name": "Microsoft",
+                "cost_center_code": "CC-ENG-01",
+                "transaction_date": "2026-02-15",
+                "amount": 100.0,
+                "currency": "USD",
+            },
+            {
+                "source_record_id": "REC-BAD-2",
+                "source_system": "CONCUR",
+                "vendor_name": "Bad Vendor",
+                "cost_center_code": "INVALID-CODE",  # fails startswith('CC-')
+                "transaction_date": "2026-02-15",
+                "amount": -50.0,  # fails > 0
+                "currency": "USD",
+            },
+        ]
+    )
 
     valid_df, quarantine_df = validate_and_quarantine(test_data)
     assert len(valid_df) == 1
@@ -90,16 +93,12 @@ def test_end_to_end_medallion_pipeline(test_dirs):
     assert f_count == 5
 
     # 3. Transform to Silver with Quality Gate
-    silver_res = process_bronze_to_silver(
-        test_dirs["bronze"], test_dirs["silver"], test_dirs["quarantine"]
-    )
+    silver_res = process_bronze_to_silver(test_dirs["bronze"], test_dirs["silver"], test_dirs["quarantine"])
     assert silver_res["valid_processed"] == 8
     assert silver_res["quarantined"] == 2
 
     # 4. Build Gold Star Schema Mart
-    gold_res = process_silver_to_gold(
-        test_dirs["silver"], test_dirs["gold"], test_dirs["duckdb"]
-    )
+    gold_res = process_silver_to_gold(test_dirs["silver"], test_dirs["gold"], test_dirs["duckdb"])
     assert gold_res["vendors"] > 0
     assert gold_res["cost_centers"] > 0
     assert gold_res["fact_records"] == 8

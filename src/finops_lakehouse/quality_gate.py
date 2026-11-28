@@ -3,6 +3,7 @@ Data Quality Contracts and Validation Gates using Pandera.
 Acts as the modern replacement for SSIS Error Outputs and Data Flow Validations.
 Invalid rows are detected and routed to the Quarantine / Dead-Letter Delta table.
 """
+
 from typing import Any
 
 import pandas as pd
@@ -51,9 +52,7 @@ def validate_and_quarantine(
         for idx, row in df.iterrows():
             if idx in invalid_indices:
                 row_errors = failure_cases[failure_cases["index"] == idx]
-                reasons = "; ".join(
-                    f"Col '{r['column']}': {r['check']}" for _, r in row_errors.iterrows()
-                )
+                reasons = "; ".join(f"Col '{r['column']}': {r['check']}" for _, r in row_errors.iterrows())
                 quarantine_item = row.to_dict()
                 quarantine_item["quarantine_reason"] = reasons
                 quarantine_rows.append(quarantine_item)

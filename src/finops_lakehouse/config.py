@@ -1,11 +1,13 @@
 """
 Configuration and constants for finops-lakehouse pipeline.
 """
+
 from dataclasses import dataclass
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = BASE_DIR / "data"
+
 
 @dataclass(frozen=True)
 class LakehouseConfig:

@@ -5,6 +5,7 @@ Generates realistic financial ERP feeds:
 3. XE.com daily FX currency rates (JSON)
 Includes valid rows and deliberate edge-case anomalies for quality gate testing.
 """
+
 import csv
 import json
 from pathlib import Path

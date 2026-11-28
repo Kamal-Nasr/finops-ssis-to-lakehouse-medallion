@@ -8,6 +8,7 @@ Builds dimensional star schema from Silver Delta table:
 Exports directly to DuckDB at data/gold/finops_gold.duckdb so Project B
 (finops-rag-sql-mcp-agent) queries the exact live production mart.
 """
+
 from pathlib import Path
 
 import duckdb
@@ -33,12 +34,14 @@ def process_silver_to_gold(
         tier = "TIER_1" if tier_match else "TIER_2"
         is_cloud = any(k in v_name.lower() for k in ["cloud", "azure", "aws"])
         category = "Cloud Provider" if is_cloud else "SaaS / AI Tools"
-        vendor_rows.append({
-            "vendor_id": idx,
-            "vendor_name": v_name,
-            "category": category,
-            "tier": tier,
-        })
+        vendor_rows.append(
+            {
+                "vendor_id": idx,
+                "vendor_name": v_name,
+                "category": category,
+                "tier": tier,
+            }
+        )
     dim_vendor_df = pd.DataFrame(vendor_rows)
     vendor_map = dict(zip(dim_vendor_df["vendor_name"], dim_vendor_df["vendor_id"]))
 
@@ -53,13 +56,15 @@ def process_silver_to_gold(
     cc_rows = []
     for idx, code in enumerate(unique_ccs, start=1):
         name, bu, budget = cc_meta.get(code, ("General Ops", "Operations", 100000.0))
-        cc_rows.append({
-            "cost_center_id": idx,
-            "cost_center_code": code,
-            "cost_center_name": name,
-            "business_unit": bu,
-            "annual_budget_usd": budget,
-        })
+        cc_rows.append(
+            {
+                "cost_center_id": idx,
+                "cost_center_code": code,
+                "cost_center_name": name,
+                "business_unit": bu,
+                "annual_budget_usd": budget,
+            }
+        )
     dim_cost_center_df = pd.DataFrame(cc_rows)
     cc_map = dict(zip(dim_cost_center_df["cost_center_code"], dim_cost_center_df["cost_center_id"]))
 
@@ -69,17 +74,19 @@ def process_silver_to_gold(
         v_id = vendor_map.get(row["vendor_name"], 1)
         c_id = cc_map.get(row["cost_center_code"], 1)
         amount_usd = float(row["amount_usd"])
-        fact_rows.append({
-            "spend_id": idx + 1,
-            "vendor_id": v_id,
-            "cost_center_id": c_id,
-            "transaction_date": row["transaction_date"],
-            "amount_usd": amount_usd,
-            "currency": row["currency"],
-            "original_amount": float(row["amount"]),
-            "source_system": row["source_system"],
-            "is_anomaly": 1 if amount_usd > 30000.0 else 0,
-        })
+        fact_rows.append(
+            {
+                "spend_id": idx + 1,
+                "vendor_id": v_id,
+                "cost_center_id": c_id,
+                "transaction_date": row["transaction_date"],
+                "amount_usd": amount_usd,
+                "currency": row["currency"],
+                "original_amount": float(row["amount"]),
+                "source_system": row["source_system"],
+                "is_anomaly": 1 if amount_usd > 30000.0 else 0,
+            }
+        )
     fact_spend_df = pd.DataFrame(fact_rows)
 
     # 4. Write to DuckDB Star Schema
