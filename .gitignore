@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+data/
+dbt_finops/target/
+dbt_finops/logs/
+dbt_finops/dbt_packages/
+.env

@@ -1,0 +1,44 @@
+# Databricks Asset Bundle (DAB) Configuration
+# Defines project assets, environments, and automated deployment jobs
+bundle:
+  name: finops_lakehouse
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-dev-instance.azuredatabricks.net
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-prod-instance.azuredatabricks.net
+    run_as:
+      service_principal_name: 00000000-0000-0000-0000-000000000000
+
+resources:
+  jobs:
+    finops_medallion_pipeline_job:
+      name: "FinOps Medallion Ingestion & Star Schema Build"
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: "UTC"
+      tasks:
+        - task_key: "ingest_bronze"
+          job_cluster_key: "standard_cluster"
+          spark_python_task:
+            python_file: "src/finops_lakehouse/cli.py"
+            parameters: ["run"]
+
+      job_clusters:
+        - job_cluster_key: "standard_cluster"
+          new_cluster:
+            spark_version: "14.3.x-scala2.12"
+            node_type_id: "Standard_D4ds_v5"
+            num_workers: 2
+            spark_conf:
+              "spark.databricks.delta.preview.enabled": "true"
